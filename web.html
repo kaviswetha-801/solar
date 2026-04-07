@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Rasu Solar Quotation</title>
+
+<style>
+body { font-family: Arial; padding: 20px; }
+input, select { margin: 5px; padding: 6px; }
+#quotation { display:none; }
+table { border-collapse: collapse; width:100%; margin-top:10px; }
+table, th, td { border:1px solid black; padding:8px; }
+.top { display:flex; justify-content:space-between; }
+button { padding:8px 15px; margin-top:10px; }
+</style>
+
+</head>
+
+<body>
+
+<h2>RASU SOLAR</h2>
+
+<div class="top">
+<div>
+Customer Name:<br><input id="name"><br>
+Location:<br><input id="location"><br>
+Requirement:<br><input id="req"><br>
+EB Number:<br><input id="eb"><br>
+Phone Number:<br><input id="phone"><br>
+</div>
+
+<div>
+Date:<br><input type="date" id="date"><br>
+Monthly EB Bill:<br><input id="bill" onkeyup="calculate()">
+</div>
+</div>
+
+<h3>Material Selection</h3>
+
+Solar Panel:
+<select id="panel" onchange="calculate()">
+<option value="0">Select</option>
+<option value="120000">Waaree 540W</option>
+<option value="115000">Adani 540W</option>
+<option value="125000">Tata 540W</option>
+</select><br>
+
+Inverter:
+<select id="inv" onchange="calculate()">
+<option value="0">Select</option>
+<option value="50000">Growatt 5kW</option>
+<option value="55000">Luminous 5kW</option>
+</select><br>
+
+Structure:
+<select id="str" onchange="calculate()">
+<option value="0">Select</option>
+<option value="30000">GI Structure</option>
+<option value="40000">Aluminium Structure</option>
+</select><br>
+
+<h3>Battery Details</h3>
+
+Brand:
+<select id="bat_brand">
+<option value="Exide">Exide</option>
+<option value="Amaron">Amaron</option>
+</select><br>
+
+Voltage:
+<select id="bat_volt" onchange="loadAh()">
+<option value="">Select</option>
+<option value="12">12V</option>
+<option value="24">24V</option>
+</select><br>
+
+Ah:
+<select id="bat_ah" onchange="calculate()">
+<option value="0">Select Ah</option>
+</select><br>
+
+Quantity:
+<input id="bat_qty" value="1" onkeyup="calculate()"><br>
+
+ACDB/DCDB:
+<select id="acdb" onchange="calculate()">
+<option value="0">Select</option>
+<option value="8000">Single Phase</option>
+<option value="15000">3 Phase</option>
+</select><br>
+
+<div id="quotation">
+
+<h3>Material Details</h3>
+<table>
+<tr><th>Item</th><th>Description</th></tr>
+<tr><td>Solar Panel</td><td id="pname"></td></tr>
+<tr><td>Inverter</td><td id="iname"></td></tr>
+<tr><td>Structure</td><td id="sname"></td></tr>
+<tr><td>Battery</td><td id="bname"></td></tr>
+<tr><td>ACDB/DCDB</td><td id="acname"></td></tr>
+<tr><td>Wiring</td><td>Included</td></tr>
+</table>
+
+<h3>Cost Breakdown</h3>
+<table>
+<tr><td>Solar Panel</td><td>₹<span id="pcost">0</span></td></tr>
+<tr><td>Inverter</td><td>₹<span id="icost">0</span></td></tr>
+<tr><td>Structure</td><td>₹<span id="scost">0</span></td></tr>
+<tr><td>Battery</td><td>₹<span id="bcost">0</span></td></tr>
+<tr><td>ACDB/DCDB</td><td>₹<span id="acost">0</span></td></tr>
+<tr><td>Labour</td><td>₹20000</td></tr>
+<tr><th>Subtotal</th><th>₹<span id="cost">0</span></th></tr>
+<tr><td>GST (18%)</td><td>₹<span id="gst">0</span></td></tr>
+<tr><th>Total</th><th>₹<span id="total">0</span></th></tr>
+</table>
+
+<br>
+<button onclick="downloadWord()">Download Word</button>
+
+</div>
+
+<script>
+
+function loadAh(){
+
+let volt = document.getElementById("bat_volt").value;
+let ah = document.getElementById("bat_ah");
+
+ah.innerHTML = `<option value="0">Select Ah</option>`;
+
+if(volt=="12"){
+ah.innerHTML += `
+<option value="15000">150Ah</option>
+<option value="20000">200Ah</option>`;
+}
+else if(volt=="24"){
+ah.innerHTML += `
+<option value="25000">150Ah</option>
+<option value="30000">200Ah</option>`;
+}
+
+}
+
+function calculate(){
+
+let panel = Number(document.getElementById("panel").value)||0;
+let inv = Number(document.getElementById("inv").value)||0;
+let str = Number(document.getElementById("str").value)||0;
+
+let batElement = document.getElementById("bat_ah");
+let bat = batElement && batElement.value ? Number(batElement.value) : 0;
+
+let qty = Number(document.getElementById("bat_qty").value)||0;
+let batteryTotal = bat * qty;
+
+let acdb = Number(document.getElementById("acdb").value)||0;
+
+let labour = 20000;
+
+let subtotal = panel + inv + str + batteryTotal + acdb + labour;
+let gst = subtotal * 0.18;
+let total = subtotal + gst;
+
+// names
+document.getElementById("pname").innerText =
+document.getElementById("panel").selectedOptions[0].text;
+
+document.getElementById("iname").innerText =
+document.getElementById("inv").selectedOptions[0].text;
+
+document.getElementById("sname").innerText =
+document.getElementById("str").selectedOptions[0].text;
+
+// battery name safe
+let brand = document.getElementById("bat_brand").value;
+let volt = document.getElementById("bat_volt").value;
+
+let ahText = "";
+let ahDropdown = document.getElementById("bat_ah");
+
+if(ahDropdown.selectedIndex > 0){
+ahText = ahDropdown.options[ahDropdown.selectedIndex].text;
+}
+
+let q = document.getElementById("bat_qty").value;
+
+document.getElementById("bname").innerText =
+brand + " " + volt + "V " + ahText + " x" + q;
+
+// acdb
+document.getElementById("acname").innerText =
+document.getElementById("acdb").selectedOptions[0].text;
+
+// cost
+document.getElementById("pcost").innerText = panel;
+document.getElementById("icost").innerText = inv;
+document.getElementById("scost").innerText = str;
+document.getElementById("bcost").innerText = batteryTotal;
+document.getElementById("acost").innerText = acdb;
+
+document.getElementById("cost").innerText = subtotal;
+document.getElementById("gst").innerText = gst.toFixed(0);
+document.getElementById("total").innerText = total.toFixed(0);
+
+// show
+document.getElementById("quotation").style.display="block";
+
+}
+
+function downloadWord(){
+
+let name = document.getElementById("name").value;
+let location = document.getElementById("location").value;
+let phone = document.getElementById("phone").value;
+let date = document.getElementById("date").value;
+
+let panel = document.getElementById("pname").innerText;
+let inv = document.getElementById("iname").innerText;
+let str = document.getElementById("sname").innerText;
+let battery = document.getElementById("bname").innerText;
+let acdb = document.getElementById("acname").innerText;
+
+let gst = document.getElementById("gst").innerText;
+let total = document.getElementById("total").innerText;
+
+let content = `
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+body { font-family: Arial; }
+table { border-collapse: collapse; width:100%; }
+table, th, td { border:1px solid black; padding:8px; }
+h2, h3 { text-align:center; }
+</style>
+</head>
+
+<body>
+
+<h2>RASU SOLAR</h2>
+<h3>SOLAR QUOTATION</h3>
+
+<p><b>Date:</b> ${date}</p>
+
+<p><b>Customer Name:</b> ${name}</p>
+<p><b>Location:</b> ${location}</p>
+<p><b>Phone:</b> ${phone}</p>
+
+<h4>Material Details</h4>
+
+<table>
+<tr><th>Item</th><th>Description</th></tr>
+<tr><td>Solar Panel</td><td>${panel}</td></tr>
+<tr><td>Inverter</td><td>${inv}</td></tr>
+<tr><td>Structure</td><td>${str}</td></tr>
+<tr><td>Battery</td><td>${battery}</td></tr>
+<tr><td>ACDB/DCDB</td><td>${acdb}</td></tr>
+<tr><td>Wiring</td><td>Included</td></tr>
+</table>
+
+<br>
+
+<p style="text-align:right;"><b>GST (18%): ₹${gst}</b></p>
+<p style="text-align:right;"><b>Total Amount: ₹${total}</b></p>
+
+<br>
+
+<p><b>Payment Information</b></p>
+<p>Bank Name: __________</p>
+<p>Account Number: __________</p>
+<p>IFSC Code: __________</p>
+
+<br>
+
+<p><b>Terms & Conditions</b></p>
+<p>80% advance and 20% after installation.</p>
+<p>Panel warranty up to 25 years.</p>
+
+</body>
+</html>
+`;
+
+let blob = new Blob(['\ufeff', content], { type: 'application/msword' });
+
+let a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = "Rasu_Solar_Quotation.doc";
+a.click();
+
+}
+
+</script>
+
+</body>
+</html>
